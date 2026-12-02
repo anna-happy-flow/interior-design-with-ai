@@ -1006,11 +1006,8 @@ var pn=document.getElementById("pano");if(pn){var pb2=pn.querySelector(".tbox"),
   window.E2E_pano.on("load",function(){pb2.ready=true;pb2.classList.remove("loading");pb2.classList.add("live");d.style.opacity=1;if(pb2.drag)E2E_pano.setYaw(yawOf(pb2.drag),false);pb2.classList.remove("pre");window.E2E_panoLoaded=true});window.E2E_pano.on("error",function(){LDF(pb2)})}).catch(function(){LDF(pb2)})})}
 var mv=document.getElementById("mv");if(mv){var mb=mv.querySelector(".tbox");onStart(mb,function(){mb.classList.add("loading");
  load("assets/vendor/model-viewer/model-viewer.min.js",true).then(function(){var m=document.createElement("model-viewer");
-  /* the artifact host does not serve .glb: the model ships as base64 text parts, joined into a blob here (deck.js route) */
-  fetch(mv.dataset.src+".parts.json").then(function(r){if(!r.ok)throw 0;return r.json()}).then(function(j){
-   return Promise.all(j.parts.map(function(p){return fetch(p).then(function(r){return r.text()})}))}).then(function(t){
-   var s=atob(t.join("")),u=new Uint8Array(s.length);for(var i=0;i<s.length;i++)u[i]=s.charCodeAt(i);
-   m.setAttribute("src",URL.createObjectURL(new Blob([u],{type:"model/gltf-binary"})))}).catch(function(){m.setAttribute("src",mv.dataset.src)});
+  /* hosted build: the chair .glb is loaded by path (share/build_web.py CHAIR) */
+  m.setAttribute("src",mv.dataset.src);
   m.addEventListener("load",function(){mb.ready=true;if(mb.drag){m.removeAttribute("auto-rotate");m.cameraOrbit=(-mb.drag*.5)+"deg auto auto";m.jumpCameraToGoal()}});
   ["camera-controls","auto-rotate"].forEach(function(a){m.setAttribute(a,"")});m.setAttribute("shadow-intensity","1");m.setAttribute("shadow-softness","1");m.setAttribute("touch-action","pan-y");
   m.setAttribute("poster",mb.querySelector("img").getAttribute("src"));m.setAttribute("alt","3D model of the oak dining chair");m.addEventListener("load",function(){window.E2E_mvLoaded=true;mb.classList.remove("loading")});m.addEventListener("error",function(){LDF(mb)});mb.appendChild(m);mb.classList.add("live");window.E2E_mv=m}).catch(function(){LDF(mb)})})}
